@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Our first roll</title>
+<meta name="claude:search" content="An interactive New Year love story told as a roll of film inside an old analogue camera. Tap to load the film and watch memories develop, scene by scene, with shutter sounds.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Courier+Prime&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#080504;--ivory:#eadfc8;--wine:#5a101c;--red:#a33a2c;--sepia:#3a2417;--amber:#e39a3b;--serif:'Cormorant Garamond',Garamond,serif;--mono:'Courier Prime',Courier,monospace}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--ink);color:var(--ivory);overflow:hidden;height:100vh;height:100dvh;font-family:var(--serif)}
+#cam,#stage,.fx{position:fixed;inset:0}
+#stage{overflow:hidden;transition:filter .8s,background 2s}
+.shake{animation:shake .25s}@keyframes shake{25%{transform:translate(4px,-3px)}60%{transform:translate(-3px,2px)}}
+.fx{pointer-events:none}
+#vig{background:radial-gradient(ellipse,transparent 50%,#000e 100%);z-index:20}
+#grain{z-index:21;opacity:.045;width:100%;height:100%;image-rendering:pixelated}
+#leak{z-index:19;mix-blend-mode:screen;opacity:0;background:radial-gradient(circle at 0 35%,#ffb347,#a3231baa 30%,transparent 62%)}
+#flash{z-index:22;background:#fff0d0;opacity:0}
+.blade{position:fixed;left:0;right:0;height:0;background:#030202;z-index:18;transition:height .11s ease-in}.blade.t{top:0}.blade.b{bottom:0}.closed .blade{height:51%}
+#iris{position:fixed;left:50%;top:50%;width:160vmax;height:160vmax;border-radius:50%;translate:-50% -50%;box-shadow:0 0 0 200vmax #030202;outline:6px solid var(--sepia);z-index:17;pointer-events:none;transition:width 1s,height 1s,rotate 1s}
+#iris.shut{width:0;height:0;rotate:120deg}
+#hud{z-index:23;font:13px var(--mono);color:var(--amber);letter-spacing:.08em}
+#hud i{position:absolute;width:26px;height:26px;border:1px solid #eadfc877}
+#hud i:nth-child(1){left:14px;top:14px;border-width:1px 0 0 1px}#hud i:nth-child(2){right:14px;top:14px;border-width:1px 1px 0 0}
+#hud i:nth-child(3){left:14px;bottom:14px;border-width:0 0 1px 1px}#hud i:nth-child(4){right:14px;bottom:14px;border-width:0 1px 1px 0}
+#count,#stamp,#exp{position:absolute;bottom:22px}#count{left:48px}#stamp{right:48px}#exp{top:22px;left:48px;color:#eadfc899}
+#mute{position:fixed;top:14px;right:48px;z-index:30;display:flex;gap:8px}
+button{font:12px var(--mono);color:var(--ivory);background:#0008;border:1px solid #eadfc855;padding:8px 12px;cursor:pointer}button:focus-visible{outline:2px solid var(--amber)}
+.mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 24px;gap:14px;z-index:5}
+.line{font-size:clamp(28px,6vw,64px);font-style:italic;text-shadow:0 2px 20px #000;animation:focus 1.4s both}
+.date{font-size:clamp(36px,8vw,104px);font-weight:600;line-height:1;text-shadow:0 2px 24px #000;animation:focus 1.6s both}
+.small{font:14px var(--mono);letter-spacing:.2em;animation:focus 1s both}
+@keyframes focus{from{opacity:0;filter:blur(18px);transform:scale(1.08)}}
+.strip{position:absolute;left:-10vw;width:120vw;display:flex;gap:10px;padding:22px 0;background:#150c07;overflow:hidden;opacity:.85}
+.strip:before,.strip:after,.perf:before,.perf:after{content:"";position:absolute;left:0;right:0;height:10px;top:6px;background:repeating-linear-gradient(90deg,#eadfc8bb 0 9px,transparent 9px 22px)}
+.strip:after,.perf:after{top:auto;bottom:6px}
+.track{display:flex;gap:10px;animation:run 14s linear infinite}.track>*{height:clamp(70px,13vh,130px);flex:none}
+@keyframes run{to{transform:translateX(-50%)}}
+.month{width:150px;display:grid;place-items:center;background:var(--sepia);font:24px var(--mono)}
+.shot{position:absolute;max-width:min(70vw,520px);max-height:58vh;box-shadow:0 20px 60px #000c;-webkit-mask:linear-gradient(90deg,transparent,#000 2% 98%,transparent)}
+.perf{position:absolute;padding:22px 8px;background:#150c07}.perf img{display:block;max-width:64vw;max-height:46vh}
+.hero{position:relative;max-width:86vw;max-height:48vh;box-shadow:0 0 80px #e39a3b33}
+.tray{position:relative;display:grid;place-items:center;overflow:hidden;padding:12px}
+.tray:after{content:"";position:absolute;inset:-60%;background:repeating-radial-gradient(ellipse at 30% 40%,transparent 0 30px,#ff9a5a33 45px,transparent 62px);mix-blend-mode:screen;animation:liq 5s linear 2 both}
+@keyframes liq{from{transform:rotate(0) scale(.8);opacity:1}to{transform:rotate(50deg) scale(1.3);opacity:0}}
+.dev{animation:dev 4s ease-in both}
+@keyframes dev{0%{filter:invert(1) sepia(1) brightness(.25) blur(9px)}40%{filter:invert(1) sepia(1) brightness(.7) blur(4px)}65%{filter:invert(0) sepia(1) brightness(.6) blur(2px)}100%{filter:none}}
+.vf{width:min(88vw,600px);height:52vh;border:1px solid #eadfc8aa;display:grid;place-items:center;position:relative;background:#000}
+.vf img{max-width:100%;max-height:100%}.vf:after{content:"";position:absolute;width:80px;height:80px;border:1px solid #eadfc866;border-radius:50%;background:linear-gradient(#eadfc866,#eadfc866) center/100% 1px no-repeat}
+.big{font-size:clamp(36px,7vw,88px);font-weight:600;line-height:1;max-width:14ch;background:linear-gradient(var(--ivory),var(--amber));-webkit-background-clip:text;color:transparent;animation:focus 2.5s both}
+.reel{width:min(46vw,190px);aspect-ratio:1;border-radius:50%;border:8px solid var(--ivory);background:radial-gradient(circle,var(--ink) 9%,var(--ivory) 10% 16%,transparent 17%),repeating-conic-gradient(var(--sepia) 0 35deg,var(--wine) 35deg 60deg);animation:spin 2s linear infinite}
+@keyframes spin{to{rotate:360deg}}
+.sad{font:clamp(70px,18vw,160px) var(--serif);animation:sad 1.2s ease-in-out infinite alternate}@keyframes sad{to{rotate:-8deg;translate:0 12px}}
+@media(prefers-reduced-motion:reduce){.shake,.sad,.reel,.track{animation:none}#flash{display:none}}
+.hearts .month{font:64px Georgia,serif;color:#b4493c;text-shadow:0 0 10px #e39a3b99,2px 1px #eadfc855;filter:sepia(.45) blur(.7px);background:radial-gradient(#0007 1px,transparent 1.6px) 0 0/5px 5px,#2a140d}
+</style></head><body>
+<div id="cam"><div id="stage"></div></div>
+<div class="blade t"></div><div class="blade b"></div><div id="iris"></div>
+<div class="fx" id="leak"></div><div class="fx" id="vig"></div><canvas class="fx" id="grain" width="220" height="220"></canvas><div class="fx" id="flash"></div>
+<div class="fx" id="hud"><i></i><i></i><i></i><i></i><span id="exp">f/1.8  1/60  ISO 400</span><span id="count">00 / ∞</span><span id="stamp"></span></div>
+<div id="mute"><button id="mb">music on</button><button id="sb">sounds on</button></div>
+<script>
+/* ========= REPLACE YOUR PHOTOS HERE =========
+   Easiest way: save your pictures into photos/ using these exact names.
+   No code changes needed. Add or remove names below if your count differs. */
+const series=(p,n)=>Array.from({length:n},(_,i)=>`photos/${p}-${String(i+1).padStart(2,'0')}.jpeg`);
+const PHOTOS={
+  nov1: series('nov1',20),
+  kiss: 'photos/first-kiss.jpeg',
+  dating: 'photos/dating-day.jpeg',
+  more: series('memory',10),
+  anniversary: 'photos/anniversary.jpeg',
+  december: series('dec',5)
+};
+const MUSIC='photos/music.mp3'; // optional: your song. Without it, a soft synth pad plays.
+/* ============================================ */
+
+const $=s=>document.querySelector(s),stage=$('#stage'),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let ac,sfx=true,music=true,song,pad,frame=0;
+function el(tag,cls,parent=stage,text){const e=document.createElement(tag);e.className=cls||'';if(text)e.textContent=text;parent.append(e);return e}
+function img(src,cls,parent){const e=el('img',cls,parent);e.alt='';e.onerror=()=>{e.onerror=null;e.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="750"><rect width="100%" height="100%" fill="#3a2417"/><text x="300" y="375" fill="#eadfc8" font-size="32" text-anchor="middle" font-family="monospace">${src}</text></svg>`)};e.src=src;return e}
+function noise(dur,vol,freq,delay=0){if(!sfx||!ac)return;const n=ac.sampleRate*dur,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=freq;g.gain.value=vol;s.connect(f).connect(g).connect(ac.destination);s.start(ac.currentTime+delay)}
+const click=()=>{noise(.06,.7,2600);noise(.09,.5,900,.09)},wind=()=>{for(let i=0;i<9;i++)noise(.04,.35,1500+i*80,i*.07)},tick=()=>noise(.03,.8,4000);
+function flash(a=.7){$('#flash').animate([{opacity:a},{opacity:0}],450)}
+function leak(){$('#leak').animate([{opacity:0,transform:'translateX(-30%)'},{opacity:.9},{opacity:0,transform:'translateX(70%)'}],2600)}
+function count(n=++frame){frame=n;$('#count').textContent=String(n).padStart(2,'0')+' / ∞'}
+async function shutter(change){click();document.body.classList.add('closed');await sleep(160);change&&change();document.body.classList.remove('closed');$('#cam').classList.add('shake');await sleep(260);$('#cam').classList.remove('shake');count()}
+async function iris(change){$('#iris').classList.add('shut');wind();await sleep(1100);change();await sleep(250);$('#iris').classList.remove('shut');await sleep(600)}
+const clear=()=>{stage.innerHTML=''};
+const column=()=>el('div','mid');
+async function say(box,text,wait=2000,cls='line'){const e=el('div',cls,box,text);await sleep(wait);return e}
+function strip(items,top,rot=0,rev){const s=el('div','strip');s.style.cssText=`top:${top};rotate:${rot}deg`;const t=el('div','track',s);if(rev)t.style.animationDirection='reverse';[...items,...items].forEach(x=>x.endsWith('.jpeg')?img(x,'',t):el('div','month',t,x));return s}
+
+async function burst(list,pace){
+  clear();strip(list,'3%',-4);strip([...list].reverse(),'75%',3,true);
+  for(let i=0;i<list.length;i++){
+    const mode=i%5,r=Math.random()*16-8,x=Math.random()*16-8,y=Math.random()*10-5;
+    let node;
+    if(mode===2){node=el('div','perf');img(list[i],'',node)}else node=img(list[i],'shot');
+    node.style.cssText=`left:${50+x}%;top:${48+y}%;translate:-50% -50%;rotate:${r}deg;z-index:2`;
+    const moves=[[{transform:'translateX(100vw)'},{transform:'none'}],[{transform:'scale(2.2)',opacity:0},{transform:'none',opacity:1}],[{transform:'translateY(-100vh) rotate(20deg)'},{transform:'none'}],[{clipPath:'circle(0%)'},{clipPath:'circle(75%)'}],[{opacity:0,filter:'brightness(3) sepia(1)'},{opacity:1,filter:'none'}]];
+    node.animate(moves[mode],{duration:200,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'});
+    node.animate([{scale:1},{scale:1.1}],{duration:3000,fill:'forwards'});
+    
+    click();count();if(i%4===0)flash(.35);if(i%7===6)leak();
+    const old=stage.querySelectorAll('.shot,.perf');if(old.length>4)old[0].remove();
+    await sleep(pace);
+  }
+}
+async function develop(date,lines,src,extra){
+  const box=column();await say(box,date,900,'date');
+  for(const l of lines)await say(box,l,1700);
+  box.innerHTML='';el('div','date',box,date).style.fontSize='clamp(28px,5vw,52px)';
+  const tray=el('div','tray',box);img(src,'hero dev',tray);extra&&extra(tray,box);
+  await sleep(6000);
+}
+
+async function story(){
+  clear();count(0);stage.style.background='';stage.style.filter='';$('#stamp').textContent="'26 01 01";
+  let b=column();await say(b,'INSERT FILM',600,'small');el('div','reel',b);wind();await sleep(900);wind();
+  strip(Array(16).fill('♥︎'),'78%').classList.add('hearts');await sleep(1300);
+  await iris(()=>{clear();b=column()});
+  const y=await say(b,'2026',1800,'date');
+  for(const m of 'JANUARY FEBRUARY MARCH APRIL MAY JUNE JULY AUGUST SEPTEMBER OCTOBER'.split(' ')){y.textContent=m;tick();count();await sleep(150)}
+  b.innerHTML='';strip('JAN FEB MAR APR MAY JUN JUL AUG SEP OCT'.split(' '),'8%',-3);
+  await say(b,'2026.',1400,'date');await say(b,'pretty normal year.',2200);
+
+  stage.querySelectorAll('.track').forEach(t=>t.style.animationPlayState='paused');stage.style.filter='grayscale(1) brightness(.4)';await sleep(1200);
+  await shutter(()=>{clear();stage.style.filter='';b=column()});
+  $('#stamp').textContent="'26 11 01";await say(b,'NOVEMBER 01, 2026',2500,'date');await say(b,'then I met you.',2500);leak();flash();
+  await burst(PHOTOS.nov1,200);
+
+  stage.style.filter='grayscale(.7) brightness(.45)';stage.querySelectorAll('.track').forEach(t=>t.style.animationPlayState='paused');await sleep(2200);
+  await iris(()=>{clear();stage.style.filter='';stage.style.background='#2a0508'});
+  $('#stamp').textContent="'26 11 04";await develop('NOVEMBER 04, 2026',['hold on.','this one.'],PHOTOS.kiss);
+
+  wind();await shutter(()=>{clear();stage.style.background=''});leak();$('#stamp').textContent="'26 11 10";
+  b=column();await say(b,'NOVEMBER 10, 2026',1800,'date');await say(b,'made it official.',2600);
+  b.innerHTML='';const box=el('div','tray',b),a=img(PHOTOS.dating,'hero',box),g=img(PHOTOS.dating,'hero',box);
+  g.style.cssText='position:absolute;mix-blend-mode:screen';
+  g.animate([{opacity:.7,transform:'scale(1.5) translateX(12%)',filter:'sepia(1)'},{opacity:0,transform:'none',filter:'sepia(0)'}],{duration:3000,fill:'both'});
+  leak();await sleep(2000);leak();await sleep(2000);
+
+  await shutter();await burst(PHOTOS.more,260);
+
+  await iris(()=>{clear();stage.style.background='#1c1008'});$('#stamp').textContent="'26 12 10";
+  await develop('DECEMBER 10, 2026',['one month.'],PHOTOS.anniversary,(t,bx)=>setTimeout(()=>el('div','line',bx,'so in love with you.').style.fontSize='clamp(20px,3.6vw,34px)',3000));
+  clear();stage.style.background='';
+  wind();leak();
+
+  $('#stamp').textContent="'26 12 31";
+  for(let i=0;i<5;i++){const src=PHOTOS.december[i];await shutter(()=>{clear();img(src,'hero',column())});count(31+i);await sleep(150)}
+  clear();b=column();await say(b,'DECEMBER 31, 2026',1300,'date');await say(b,'and now it’s new year’s eve.',1600);
+  await sleep(300);
+
+  stage.style.filter='brightness(0)';await sleep(900);
+  clear();stage.style.filter='';b=column();await say(b,'END OF ROLL',900,'small');
+  b.innerHTML='';el('div','reel',b);el('div','small',b,'LOADING A NEW ROLL');count(0);wind();await sleep(500);wind();await sleep(700);
+  b.innerHTML='';const clock=el('div','date',b,'11:59:55');
+  for(let s=55;s<60;s++){clock.textContent='11:59:'+s+' PM';tick();await sleep(450)}
+  await shutter(()=>{clock.textContent='JANUARY 01, 2027'});$('#stamp').textContent="'27 01 01";
+  stage.style.background='radial-gradient(circle,#a8601f,#3d0b12 45%,#080504 80%)';flash(1);leak();await sleep(1500);
+  b.innerHTML='';for(const l of ['new roll.','unlimited frames.','let’s fill it all with love.'])await say(b,l,2400);
+  b.innerHTML='';await say(b,'you’re stuck with me for 2027 and forever.',3500,'big');leak();await say(b,'happy new year, my love.',3000);
+  const r=el('button','',b,'watch again');r.onclick=story;
+}
+
+/* grain + dust + scratches */
+const gc=$('#grain').getContext('2d');
+setInterval(()=>{const d=gc.createImageData(220,220);for(let i=0;i<d.data.length;i+=4){d.data[i]=d.data[i+1]=d.data[i+2]=Math.random()*255;d.data[i+3]=255}gc.putImageData(d,0,0);gc.fillStyle='#fff';if(Math.random()<.3)gc.fillRect(Math.random()*220,0,.6,220);gc.fillRect(Math.random()*220,Math.random()*220,2,2)},90);
+
+/* music */
+function startMusic(){
+  pad=ac.createGain();pad.gain.value=0;pad.connect(ac.destination);
+  const synth=()=>{song=null;pad.gain.value=music?1:0;const chords=[[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,246.9,293.7,392]];let n=0;
+    const note=(f,v,len)=>{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(pad);o.start(t);o.stop(t+len)};
+    setInterval(()=>{const c=chords[(n>>3)%4];note(c[[0,1,2,3,2,1,2,3][n%8]]*2,.06,1.8);if(n%8===0)note(c[0]/2,.08,3);n++},360)};
+  song=new Audio(MUSIC);song.loop=true;song.volume=.5;song.muted=!music;song.play().catch(synth);
+}
+$('#mb').onclick=e=>{music=!music;e.target.textContent='music '+(music?'on':'off');if(song)song.muted=!music;if(pad&&!song)pad.gain.setTargetAtTime(music?1:0,ac.currentTime,.3)};
+$('#sb').onclick=e=>{sfx=!sfx;e.target.textContent='sounds '+(sfx?'on':'off')};
+
+/* opening: browsers only allow sound after a tap */
+const open=column();el('div','line',open,'this is for you.');
+const go=el('button','',open,'INSERT FILM');
+go.onclick=()=>{ac=new(window.AudioContext||window.webkitAudioContext)();startMusic();click();story()};
+[...Object.values(PHOTOS).flat()].forEach(s=>new Image().src=s);
+</script></body></html>
